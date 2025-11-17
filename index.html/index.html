@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>给游臻妮的一周年小宇宙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family:
+        "Hiragino Maru Gothic ProN",
+        "Hiragino Sans Rounded",
+        "PingFang SC",
+        "Microsoft YaHei UI",
+        "Microsoft YaHei",
+        "Noto Sans CJK SC",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    }
+
+    html,
+    body {
+      width: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #ffe5f0, #e0f3ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden; /* 禁止左右滚动，允许上下滚动 */
+    }
+
+    /* 背景弹幕区域 */
+    .danmaku-area {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .danmaku-bullet {
+      position: absolute;
+      white-space: nowrap;
+      font-size: 12px;
+      opacity: 0.85;
+      color: rgba(255, 120, 165, 0.95);
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
+      left: 100%;
+      transform: translateX(0);
+      animation: fly linear forwards;
+    }
+
+    /* 弹幕 右 -> 左，飞出整个屏幕宽度 */
+    @keyframes fly {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-140vw);
+      }
+    }
+
+    /* 胶卷感背景照片容器 */
+    .bg-photos {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* 胶卷感背景照片 */
+    .bg-photo {
+      position: absolute;
+      opacity: 0.38;                 /* 提升存在感 */
+      filter: grayscale(5%) contrast(1.08);
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .bg1 {
+      width: 140px;
+      height: 210px;
+      left: 4%;
+      top: 8%;
+      transform: rotate(-8deg);
+    }
+
+    .bg2 {
+      width: 130px;
+      height: 200px;
+      right: 6%;
+      top: 16%;
+      transform: rotate(7deg);
+    }
+
+    .bg3 {
+      width: 120px;
+      height: 180px;
+      left: 10%;
+      bottom: 5%;
+      transform: rotate(4deg);
+    }
+
+    .bg4 {
+      width: 150px;
+      height: 220px;
+      right: 4%;
+      bottom: 2%;
+      transform: rotate(-6deg);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      max-width: 720px;
+      width: 100%;
+      padding: 24px 20px 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .card::before {
+      content: "♡";
+      position: absolute;
+      font-size: 120px;
+      color: rgba(255, 192, 203, 0.14);
+      right: -5px;
+      top: -20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .highlight {
+      color: #ff4b7d;
+      font-weight: 600;
+    }
+
+    .steps-container {
+      margin-top: 12px;
+      min-height: 330px;
+    }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-title {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .step-title span.date {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffe5ec;
+      color: #ff4b7d;
+    }
+
+    .step-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #444;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .photo {
+      width: 100%;
+      border-radius: 16px;
+      margin: 8px 0 4px;
+      object-fit: cover;
+      max-height: 260px;
+    }
+
+    .photo-note {
+      font-size: 12px;
+      color: #777;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 0;
+      font-size: 14px;
+      cursor: pointer;
+      background: #ff9ab3;
+      color: white;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 10px rgba(255, 154, 179, 0.5);
+      font-family: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(255, 154, 179, 0.6);
+    }
+
+    .nav-btn {
+      flex: 1;
+    }
+
+    .progress {
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      margin-top: 6px;
+    }
+
+    .tagline {
+      text-align: center;
+      font-size: 13px;
+      color: #555;
+      margin-top: 8px;
+      white-space: pre-line;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 首页封面多图切换 */
+    .cover-main {
+      border-radius: 18px;
+    }
+
+    .thumb-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .thumb-row img {
+      width: 70px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      opacity: 0.6;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .thumb-row img.active-thumb {
+      opacity: 1;
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px rgba(255, 155, 190, 0.8);
+    }
+
+    /* 第一次见面 创意照片堆叠 */
+    .polaroid-stack {
+      position: relative;
+      height: 240px;
+      margin-top: 8px;
+    }
+
+    .polaroid {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 65%;
+      max-width: 260px;
+      background: #fffdf8;
+      border-radius: 16px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+      padding: 6px 6px 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, z-index 0.2s ease;
+      z-index: 1;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .polaroid p {
+      font-size: 11px;
+      text-align: center;
+      color: #666;
+    }
+
+    .polaroid.p1 {
+      transform: translate(-75%, -55%) rotate(-8deg);
+    }
+
+    .polaroid.p2 {
+      transform: translate(-35%, -60%) rotate(4deg);
+    }
+
+    .polaroid.p3 {
+      transform: translate(-70%, -35%) rotate(-4deg);
+    }
+
+    .polaroid.p4 {
+      transform: translate(-30%, -40%) rotate(9deg);
+    }
+
+    .polaroid.active-polaroid {
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.02);
+      z-index: 5;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 第二次见面 九宫格 */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .photo-grid figure {
+      margin: 0;
+    }
+
+    .photo-grid img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.15s ease;
+      display: block;
+    }
+
+    .photo-grid figcaption {
+      font-size: 11px;
+      color: #777;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .photo-grid img:hover {
+      transform: scale(1.05);
+    }
+
+    /* 最后一步 照片墙 */
+    .photo-wall {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .photo-wall figure {
+      margin: 0;
+      width: calc(33.33% - 4px);
+    }
+
+    .photo-wall img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: block;
+    }
+
+    .photo-wall figcaption {
+      font-size: 11px;
+      color: #777;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .photo-wall img:hover {
+      transform: scale(1.06) rotate(-1.5deg);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 解密彩蛋区域 */
+    .puzzle-box {
+      margin-top: 14px;
+      padding: 10px 10px 12px;
+      border-radius: 16px;
+      background: #fff7fb;
+      border: 1px dashed rgba(255, 155, 190, 0.9);
+    }
+
+    .puzzle-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ff4b7d;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .puzzle-text {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+
+    .puzzle-q {
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    .puzzle-q input {
+      width: 100%;
+      margin-top: 3px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #ffd1e0;
+      font-size: 12px;
+      outline: none;
+      background: #fff;
+    }
+
+    .puzzle-q input:focus {
+      border-color: #ff9ab3;
+      box-shadow: 0 0 0 2px rgba(255, 154, 179, 0.3);
+    }
+
+    .puzzle-btn {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .puzzle-msg {
+      font-size: 12px;
+      margin-top: 6px;
+      color: #888;
+      white-space: pre-line;
+    }
+
+    .puzzle-msg.ok {
+      color: #ff4b7d;
+      font-weight: 600;
+    }
+
+    .puzzle-secret {
+      display: none;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #ffeef6;
+      font-size: 12px;
+      color: #444;
+      white-space: pre-line;
+    }
+
+    .puzzle-secret-code {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 4px 0;
+      color: #ff4b7d;
+    }
+
+    /* 隐藏彩蛋按钮（爱心） */
+    .secret-heart {
+      position: fixed;
+      bottom: 18px;
+      right: 22px;
+      font-size: 22px;
+      opacity: 0;              /* 默认不显示 */
+      background: none;
+      box-shadow: none;
+      padding: 0;
+      width: auto;
+      min-width: 0;
+      z-index: 999;            /* 压在最上层 */
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .secret-heart.visible {
+      opacity: 0.7;
+    }
+
+    .secret-heart:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .secret-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 7;
+    }
+
+    .secret-inner {
+      background: #fff7fb;
+      border-radius: 20px;
+      padding: 18px 18px 20px;
+      max-width: 320px;
+      width: 86%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      text-align: center;
+    }
+
+    .secret-title {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: #ff4b7d;
+    }
+
+    .secret-text {
+      font-size: 13px;
+      line-height: 1.8;
+      color: #444;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    .secret-close {
+      margin-top: 4px;
+      width: 100%;
+      background: #ff9ab3;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 26px 26px 44px;
+      }
+      header h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景胶卷照片 -->
+  <div class="bg-photos">
+    <img src="images/bg1.jpg" alt="背景照片1" class="bg-photo bg1" />
+    <img src="images/bg2.jpg" alt="背景照片2" class="bg-photo bg2" />
+    <img src="images/bg3.jpg" alt="背景照片3" class="bg-photo bg3" />
+    <img src="images/bg4.jpg" alt="背景照片4" class="bg-photo bg4" />
+  </div>
+
+  <div class="danmaku-area" id="danmaku"></div>
+
+  <div class="card">
+    <header>
+      <h1>To 游臻妮 💌</h1>
+      <p>
+        谷年旭在日本  
+        你在广州  
+        这一页是我们异地恋第一年的小小纪念册  
+        从 <span class="highlight">2024 11 17</span> 到今天  
+        谢谢你陪我撑过每一个想你到睡不着的夜晚
+      </p>
+    </header>
+
+    <div class="steps-container" id="steps">
+      <!-- 封面 -->
+      <section class="step active">
+        <div class="step-title">第一页 · 打开这一页的你 ✨</div>
+        <p class="step-text">
+游臻妮  
+恭喜你成功闯进一个只属于你的宇宙
+
+我现在没办法站在你身边递礼物  
+就把这一整年的记忆藏进几页网页  
+一页一页翻给你看
+
+这里的每一张照片  
+每一句话  
+都是我在不同的日子里偷偷想你留下的痕迹
+
+从日本到广州  
+今天这条路叫作  
+我们的一周年 🎂
+        </p>
+
+        <!-- 封面主图 -->
+        <img src="images/cover1.jpg" alt="封面照片" class="photo cover-main" id="coverMain" />
+        <div class="thumb-row" id="coverThumbs">
+          <img src="images/cover1.jpg" alt="封面1" class="cover-thumb active-thumb" />
+          <img src="images/cover2.jpg" alt="封面2" class="cover-thumb" />
+          <img src="images/cover3.jpg" alt="封面3" class="cover-thumb" />
+        </div>
+        <p class="photo-note">可以换着看哪一张更像“我们现在”的样子 💫</p>
+      </section>
+
+      <!-- 在一起那天 -->
+      <section class="step">
+        <div class="step-title">
+          第二页 · 在一起那天的酒胆子和你 💗
+          <span class="date">2024 11 17</span>
+        </div>
+        <p class="step-text">
+那天是我第一次喝酒  
+其实喝的不是酒  
+是胆子
+
+我想等酒精把那句喜欢你推出来  
+结果你比酒还快  
+你一眼就看穿了我所有的小动作  
+把那句喜欢抢先说出口
+
+我本来准备了很久的表白  
+被你轻轻一句就打败  
+但我一点也不觉得可惜  
+因为从那一刻开始  
+谷年旭和游臻妮  
+真的变成了“我们” ⭐
+
+也许世界记不住这一天  
+可我的日历会一直把它圈起来  
+这是你决定给我机会的日子
+        </p>
+      </section>
+
+      <!-- 生日 -->
+      <section class="step">
+        <div class="step-title">
+          第三页 · 你的生日🎂
+          <span class="date">2025 01 18</span>
+        </div>
+        <p class="step-text">
+你的生日  
+这个世界把你交给我的纪念日
+
+那天我给你送了一个第五人格皮肤  
+还有一篇有点害羞的小作文
+
+皮肤不算特别  
+但那天的每一个字  
+都在认真替我抱你一下
+
+我希望以后你的每一次生日  
+都能多一个固定选项  
+叫作  
+和谷年旭一起被好好对待 🧁
+
+礼物不一定永远惊天动地  
+但我会尽量让你每一年  
+都确定自己是真的被偏爱着
+        </p>
+      </section>
+
+      <!-- 第一次见面 创意照片堆叠 -->
+      <section class="step">
+        <div class="step-title">
+          第四页 · 第一次线下见面那天的迷路心跳 💓
+          <span class="date">2025 02 05</span>
+        </div>
+        <p class="step-text">
+去见你的路上  
+我又紧张又激动  
+慌到直接迷了路
+
+你已经在商场三楼点好菜等我  
+我却还在下面乱转  
+你站在商场玻璃围栏边  
+往一楼找我的影子  
+而我在二楼抬头看到你  
+你却还没发现我
+
+那一刻我手心都是汗  
+心里只有一句话  
+你真的在我面前  
+是活生生的游臻妮欸
+
+我走到你身后  
+鼓起勇气轻轻碰了你一下  
+你回头的表情像是我们早就习惯牵手  
+很自然地想牵着我去餐厅  
+而我居然当场被吓到  
+条件反射把手缩了回去 😳
+
+这件事到现在你还在拿来调侃我  
+但后来你还是很坚定地又牵起我的手  
+把我带去吃饭  
+那一刻我突然觉得  
+原来线下的你  
+比屏幕里的你  
+更会把我从紧张里拽出来
+        </p>
+
+        <div class="polaroid-stack" id="meetStack">
+          <div class="polaroid p1 active-polaroid">
+            <img src="images/meet_rooftop.jpg" alt="第一次见面 · 露台和礼物" />
+            <p>那天的礼物和夜景 现在想起来还是心跳加速</p>
+          </div>
+          <div class="polaroid p2">
+            <img src="images/meet_street.jpg" alt="第一次见面 · 你走向我" />
+            <p>你拿着手机走向我的那几步 我反而紧张得不敢看你</p>
+          </div>
+          <div class="polaroid p3">
+            <img src="images/meet_pudding.jpg" alt="第一次见面 · 凶凶的小表情" />
+            <p>你凶巴巴地看我 但我知道你其实是在偷偷害羞</p>
+          </div>
+          <div class="polaroid p4">
+            <img src="images/meet_hands.jpg" alt="第一次见面 · 牵手" />
+            <p>后来你的手还是稳稳地牵住了我 这一下到现在都没放开</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二次见面 九宫格 -->
+      <section class="step">
+        <div class="step-title">
+          第五页 · 像以后日子一样的几天 🏠
+          <span class="date">2025 07 19</span>
+        </div>
+        <p class="step-text">
+第二次见面在酒店  
+那几天像是提前偷看了一眼以后会有的生活
+
+一起醒来  
+一起纠结吃什么  
+一起在房间里赖床发呆  
+一起为很小很小的事情笑得停不下来
+
+那些画面没有特别华丽  
+却温馨美好甜蜜幸福  
+像是日常  
+也是我很想重复很多遍的日常
+
+即使现在有时候会在想法上不和  
+我们还是会坐下来解释  
+会努力把误会拆开  
+因为我们都很清楚  
+这段关系值得被好好维护 🧸
+        </p>
+
+        <div class="photo-grid">
+          <figure>
+            <img src="images/hotel1.jpg" alt="第二次见面 · 紧紧抱在一起" />
+            <figcaption>被你整得快要窒息 但心里一点都不想松手</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hotel2.jpg" alt="第二次见面 · 猫耳少女" />
+            <figcaption>你换上猫耳的那一秒 我只想说：这只猫我先抱走了</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hotel3.jpg" alt="第二次见面 · 安静睡着的你" />
+            <figcaption>你睡着的时候 世界就自动变成了静音模式</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hotel4.jpg" alt="第二次见面 · 连乱抓帽子都可爱" />
+            <figcaption>拉起帽子乱抓头发的样子 很凶 但也很让人心动</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hotel5.jpg" alt="第二次见面 · 光刚刚好的你" />
+            <figcaption>刚刚好的光 刚刚好的你 刚刚好的靠近</figcaption>
+          </figure>
+          <figure>
+            <img src="images/hotel6.jpg" alt="第二次见面 · 凶巴巴的小孩" />
+            <figcaption>你这一指 对别人是警告 对我是“快点来哄我”</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Final + 解密 -->
+      <section class="step">
+        <div class="step-title">
+          最后一页 · 这一年和以后很多年 💞
+        </div>
+        <p class="step-text">
+有时候我会说  
+真正的在一起是从第一次见面以后  
+从 2025 02 05 开始
+
+但当我回头看这一整年  
+从 11 17 那天的酒胆子  
+到每一次聊天吵架和和好  
+再到我们穿过城市去见对方  
+我还是很想把今天  
+当成我们的在一起一周年
+
+这一年我们都不轻松  
+你在广州上课忙生活  
+我在日本努力追上未来  
+中间隔着机票距离时差  
+可我们还是一边犯蠢一边成长  
+走到了现在
+
+所以我给你准备了这个小惊喜  
+把这一年的照片尽量都挂在这里  
+让你随时想翻就翻  
+也顺便告诉你一件事  
+
+我真的很骄傲  
+这一年的主角是  
+游臻妮和谷年旭 🍰
+
+也许这个网页里  
+还藏着一点点关于未来的小彩蛋  
+看你什么时候发现它
+        </p>
+
+        <div class="photo-wall">
+          <figure>
+            <img src="images/memory2_kid_university.jpg" alt="小时候在大学前的你" />
+            <figcaption>很久以前的小小你 站在城堡一样的地方 我那时候还不知道有一天会喜欢上你</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory6_kid_umbrella.jpg" alt="小时候撑伞的你" />
+            <figcaption>撑着伞的小朋友 后来慢慢长成了我现在放在心里的那个人</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory3_traditional.jpg" alt="民族服饰的你" />
+            <figcaption>穿上民族服饰的你 像从故事书里走出来的小公主</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory1_catcute.jpg" alt="猫耳可爱的你" />
+            <figcaption>把脸藏在袖子里的时候 明明这么害羞却又这么想让我看到</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory4_softlight.jpg" alt="柔光里的你" />
+            <figcaption>光落在你身上的那一刻 我突然觉得 世界好像只需要这么亮就够了</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory5_red_glasses.jpg" alt="红衣眼镜的你" />
+            <figcaption>红色灯光下的你 有一点酷 有一点疯 还有一点只想给我看的可爱</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory7_stanford.jpg" alt="吃甜品的你" />
+            <figcaption>你认真吃甜品的样子 比甜品本身还治愈</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory8_hug.jpg" alt="被我抱在怀里的你" />
+            <figcaption>你嘴上说烦死了 但身体很诚实地往我怀里凑</figcaption>
+          </figure>
+          <figure>
+            <img src="images/memory9_rooftop_drink.jpg" alt="夜景和你" />
+            <figcaption>那天的夜景和桌上的杯子都很好看 但我眼里最亮的还是你</figcaption>
+          </figure>
+        </div>
+
+        <p class="photo-note">这里可以慢慢往下滑 看看我们一路走来的样子 📷</p>
+
+        <!-- 解密小游戏 -->
+        <div class="puzzle-box" id="puzzleBox">
+          <div class="puzzle-title">Mini 解密 · 拿到你的专属暗号 🎯</div>
+          <p class="puzzle-text">
+我在这里藏了一个小小的解密  
+全答对以后  
+这个页面会告诉你一个只有你能用的暗号
+
+拿着它来找谷年旭  
+会有一份现实里摸得着的奖励等你
+          </p>
+
+          <div class="puzzle-q">
+            Q1 我最喜欢的学科是什么
+            <input type="text" id="q1" />
+          </div>
+
+          <div class="puzzle-q">
+            Q2 我曾跟你说过  
+            真正在一起是从哪一天开始算起（202x年x月x日）
+            <input type="text" id="q2" />
+          </div>
+
+          <div class="puzzle-q">
+            Q3 现在的我们大概隔着多少公里
+            <input type="text" id="q3" />
+          </div>
+
+          <button class="puzzle-btn" id="puzzleBtn">提交答案 看看你有没有解锁暗号</button>
+          <div class="puzzle-msg" id="puzzleMsg">
+填完上面的答案 再点一下按钮  
+我们看看你能不能一次通关
+          </div>
+
+          <div class="puzzle-secret" id="puzzleSecret">
+            <div>恭喜你 完美通关了 🥳</div>
+            <div class="puzzle-secret-code">暗号 我要兑换一生一世计划</div>
+            <div>
+把这一句原封不动发给我  
+或者当面对我说这句暗号  
+我就会明白
+
+是时候把那份为你准备很久的小小奖励  
+老老实实交到你手上了
+
+这个暗号  
+只属于你一个人 💖
+            </div>
+          </div>
+        </div>
+
+        <p class="tagline">
+from 谷年旭  
+to 游臻妮  
+从日本到广州  
+愿以后每一年翻到今天  
+你都还能感受到  
+我当初说喜欢你时那颗乱跳的心
+        </p>
+      </section>
+    </div>
+
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn">上一页</button>
+      <button class="nav-btn" id="nextBtn">下一页</button>
+    </div>
+    <div class="progress" id="progressText"></div>
+    <p class="hint">慢慢点下一页 把这一年的我们一点一点拆开来看 💖</p>
+  </div>
+
+  <!-- 彩蛋弹窗 -->
+  <button class="secret-heart" id="secretHeart" title="轻轻点一下我">♡</button>
+
+  <div class="secret-modal" id="secretModal">
+    <div class="secret-inner">
+      <div class="secret-title">关于未来的小小约定 🌙</div>
+      <div class="secret-text">
+我在日本  
+你在广州  
+但我一直在往你的城市攒一条看不见的路
+
+有一天我想带着机票行李  
+还有比现在更好的自己  
+站在你面前说一句  
+“我又来见你啦”
+      </div>
+      <div class="secret-text">
+在那之前  
+我先悄悄给我们立一个  
+关于一生一世的小计划
+
+它不需要现在就被说破  
+也不一定要写在任何合同上  
+只要你记得  
+以后当你想起这件事的时候  
+身边刚好站着的人能是我  
+
+等你哪天说出那个暗号  
+我就会把这个计划  
+用一种你摸得着的方式给你看 💍
+      </div>
+      <button class="secret-close" id="secretClose">收好这个约定</button>
+    </div>
+  </div>
+
+  <script>
+    // -------- 步骤切换 & 爱心显示 --------
+    const steps = document.querySelectorAll(".step");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressText = document.getElementById("progressText");
+
+    const secretHeart = document.getElementById("secretHeart");
+    const secretModal = document.getElementById("secretModal");
+    const secretClose = document.getElementById("secretClose");
+
+    let current = 0;
+
+    function showStep(index) {
+      steps.forEach((step, i) => {
+        step.classList.toggle("active", i === index);
+      });
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === steps.length - 1;
+      progressText.textContent = `第 ${index + 1} 页 / 共 ${steps.length} 页`;
+
+      // 只有最后一页显示爱心彩蛋
+      if (secretHeart) {
+        if (index === steps.length - 1) {
+          secretHeart.classList.add("visible");
+        } else {
+          secretHeart.classList.remove("visible");
+        }
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (current > 0) {
+        current--;
+        showStep(current);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (current < steps.length - 1) {
+        current++;
+        showStep(current);
+      }
+    });
+
+    showStep(current); // 初始显示第一页
+
+    // 小彩蛋 弹窗控制
+    if (secretHeart && secretModal && secretClose) {
+      secretHeart.addEventListener("click", () => {
+        secretModal.style.display = "flex";
+      });
+
+      secretClose.addEventListener("click", () => {
+        secretModal.style.display = "none";
+      });
+
+      secretModal.addEventListener("click", (e) => {
+        if (e.target === secretModal) {
+          secretModal.style.display = "none";
+        }
+      });
+    }
+
+    // -------- 首页封面缩略图切换 --------
+    const coverMain = document.getElementById("coverMain");
+    const coverThumbs = document.querySelectorAll(".cover-thumb");
+
+    coverThumbs.forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        const src = thumb.getAttribute("src");
+        coverMain.setAttribute("src", src);
+
+        coverThumbs.forEach((t) => t.classList.remove("active-thumb"));
+        thumb.classList.add("active-thumb");
+      });
+    });
+
+    // -------- 背景弹幕 --------
+    const danmakuArea = document.getElementById("danmaku");
+    const danmakuTexts = [
+      "等我去广州抱你一下",
+      "异地只是地理名词 我心里和你很近",
+      "你是我所有计划里最确定的那一项",
+      "想把每一次见面都变成习惯",
+      "以后一起过很多很多个 11 17",
+      "不管多远 我都会往你这边走",
+      "今晚也要带着想你的心睡觉",
+      "谢谢你一直没有放开我的手",
+      "有你在的城市听起来都更好住一点",
+      "游臻妮 是我最骄傲的选择",
+      "那个关于一生一世的小约定 我已经记在心里了",
+      "见一面少一面 那就多抱你一下",
+      "未来某一天 想和你在同一座城市一起下班回家",
+      "我在努力变成配得上你的那个自己",
+      "所有倒计时的尽头 都是见你",
+      "想把以后很多很多个早安晚安都说给你听",
+      "就算世界很吵 看到你我就安静了",
+      "在我所有的心愿清单里 你永远排在很前面"
+    ];
+
+    const danmakuColors = [
+      "rgba(255,120,165,0.95)",
+      "rgba(255,149,128,0.95)",
+      "rgba(255,204,102,0.95)",
+      "rgba(144,220,190,0.95)",
+      "rgba(134,196,255,0.95)",
+      "rgba(178,158,255,0.95)"
+    ];
+
+    function createBullet() {
+      const span = document.createElement("span");
+      span.className = "danmaku-bullet";
+      span.textContent =
+        danmakuTexts[Math.floor(Math.random() * danmakuTexts.length)];
+
+      const top = 5 + Math.random() * 85;
+      const duration = 12 + Math.random() * 12;
+      const fontSize = 11 + Math.random() * 7;
+      const color =
+        danmakuColors[Math.floor(Math.random() * danmakuColors.length)];
+      const opacity = 0.55 + Math.random() * 0.45;
+
+      span.style.top = top + "%";
+      span.style.animationDuration = duration + "s";
+      span.style.fontSize = fontSize + "px";
+      span.style.color = color;
+      span.style.opacity = opacity.toString();
+
+      danmakuArea.appendChild(span);
+
+      span.addEventListener("animationend", () => {
+        span.remove();
+      });
+    }
+
+    function scheduleBullet() {
+      const delay = 1500 + Math.random() * 2000;
+      setTimeout(() => {
+        createBullet();
+        scheduleBullet();
+      }, delay);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      setTimeout(createBullet, i * 600);
+    }
+    scheduleBullet();
+
+    // -------- 第一次见面照片堆叠交互 --------
+    const polaroids = document.querySelectorAll(".polaroid");
+    polaroids.forEach((card) => {
+      card.addEventListener("click", () => {
+        polaroids.forEach((p) => p.classList.remove("active-polaroid"));
+        card.classList.add("active-polaroid");
+      });
+    });
+
+    // -------- 解密游戏逻辑 --------
+    const q1Input = document.getElementById("q1");
+    const q2Input = document.getElementById("q2");
+    const q3Input = document.getElementById("q3");
+    const puzzleBtn = document.getElementById("puzzleBtn");
+    const puzzleMsg = document.getElementById("puzzleMsg");
+    const puzzleSecret = document.getElementById("puzzleSecret");
+
+    function normalizeText(str) {
+      if (!str) return "";
+      return str.replace(/\s+/g, "").toLowerCase();
+    }
+
+    puzzleBtn.addEventListener("click", () => {
+      const a1 = normalizeText(q1Input.value);
+      const raw2 = q2Input.value || "";
+      const raw3 = q3Input.value || "";
+
+      // Q1: 最喜欢的学科 = 数学
+      const ok1 =
+        a1.includes("数学") ||
+        a1.includes("數學") ||
+        a1 === "math" ||
+        a1 === "maths" ||
+        a1 === "mathematics";
+
+      // Q2: 真正在一起日子 = 2月5日
+      let ok2 = false;
+      const digits2 = (raw2.match(/\d+/g) || []).join("");
+      if (digits2) {
+        if (digits2.includes("0205") || digits2.includes("205")) {
+          ok2 = true;
+        } else if (digits2.length >= 8) {
+          const mm = digits2.slice(-4, -2);
+          const dd = digits2.slice(-2);
+          if (mm === "02" && dd === "05") ok2 = true;
+        }
+      }
+      if (!ok2) {
+        const s2 = normalizeText(raw2);
+        if (
+          s2.includes("2月5") ||
+          s2.includes("二月五") ||
+          (s2.includes("feb") && s2.includes("5"))
+        ) {
+          ok2 = true;
+        }
+      }
+
+      // Q3: 距离大约 26xx km
+      let ok3 = false;
+      const digits3 = (raw3.match(/\d+/g) || []).join("");
+      if (digits3) {
+        const n3 = parseInt(digits3, 10);
+        if (!isNaN(n3) && n3 >= 2600 && n3 < 2700) {
+          ok3 = true;
+        }
+      }
+      if (!ok3) {
+        const s3 = normalizeText(raw3);
+        if (s3.includes("两千六百") || s3.includes("二千六百")) {
+          ok3 = true;
+        }
+      }
+
+      if (ok1 && ok2 && ok3) {
+        puzzleMsg.textContent = "完美通关 这三题你全都答对了 🫶";
+        puzzleMsg.classList.add("ok");
+        puzzleSecret.style.display = "block";
+      } else {
+        puzzleMsg.classList.remove("ok");
+        puzzleSecret.style.display = "none";
+        puzzleMsg.textContent =
+          "还差一点点 可以再想想 或者回前面的故事里找找线索";
+      }
+    });
+  </script>
+</body>
+</html>
